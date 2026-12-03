@@ -33,9 +33,12 @@
      Il passe donc APRÈS le gestionnaire de document de
      assets/wheel-whatsapp-cta.js, qui réécrit le href au clic — la référence
      n'est pas écrasée. La navigation n'a lieu qu'une fois tous les écouteurs
-     exécutés. Les messages « à compléter » (se terminant par une espace,
-     ex. « Ma voiture : ») reçoivent la référence en tête pour laisser le
-     curseur à la fin.
+     exécutés. La référence est TOUJOURS placée en bas du message (une Réf.
+     en tête refroidissait l'envoi : clics mesurés, messages non reçus).
+     Format : « Bonjour,\n\n<message>\n\nRéf. : google-ads-search · CODE ».
+     Un saut de ligne est inséré après la formule « Bonjour…, » ; un lien
+     sans texte reçoit « Je souhaite un volant sur mesure. Pouvez-vous me
+     conseiller ? ».
 
   4. Code de vente (depuis le 15/11/2026, import hors ligne « Vente WhatsApp ») :
      à l'arrivée par une annonce, le click ID Google est gardé 90 jours
@@ -61,6 +64,7 @@
   var HOOK = 'https://hook.eu1.make.com/pm24o9350uo5u87hr32c1k75pz39ldi9';
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var hookSent = {};
+  var DEFAULT_TEXT = 'Bonjour,\n\nJe souhaite un volant sur mesure. Pouvez-vous me conseiller ?';
 
   /** false seulement si le visiteur a refusé le marketing. */
   function marketingOk() {
@@ -234,9 +238,12 @@
     });
     if (text.indexOf('Réf. : ') > -1) return null; // déjà ajoutée (second clic sur un lien statique)
 
-    if (!text) text = 'Bonjour Les As du Volant,\n\n' + line;
-    else if (/\s$/.test(text)) text = line + '\n\n' + text; // message à compléter : curseur laissé à la fin
-    else text = text + '\n\n' + line;
+    if (!text.trim()) text = DEFAULT_TEXT;
+    // « Bonjour…, je souhaite » → « Bonjour…,\n\nJe souhaite »
+    text = text.trim().replace(/^(bonjour[^,\n]{0,40},)[ \t]*\n*[ \t]*(\S)/i, function (m, hello, first) {
+      return hello + '\n\n' + first.toUpperCase();
+    });
+    text = text + '\n\n' + line; // Réf. toujours en bas : le message du client vient d'abord
 
     others.push('text=' + encodeURIComponent(text));
     return base + '?' + others.join('&') + hash;
