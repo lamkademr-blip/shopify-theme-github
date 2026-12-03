@@ -100,14 +100,13 @@
           </a>
         {%- endif -%}
       {%- endfor -%}
-
-      {%- comment -%} Carte « autre modèle » → WhatsApp (90 % des commandes passent par la conversation) {%- endcomment -%}
-      <a href="{{ wa_link }}" class="ltk-card ltk-card--other" data-cta="autre-modele" data-wa-source="picker" target="_blank" rel="noopener">
-        <span class="ltk-card__other-icon" aria-hidden="true">+ de 80 modèles</span>
-        <span class="ltk-card__title">Une autre voiture&nbsp;?</span>
-        <span class="ltk-card__go ltk-card__go--wa">Vérifier sur WhatsApp &rarr;</span>
-      </a>
     </div>
+
+    {%- render 'ltk-models', wa_number: wa_number -%}
+
+    {%- if section.settings.callback_enabled -%}
+      {%- render 'ltk-callback', title: section.settings.callback_title, text: section.settings.callback_text -%}
+    {%- endif -%}
   </section>
 
   {%- comment -%} ===== PROCESSUS EN 3 ÉTAPES ===== {%- endcomment -%}
@@ -220,13 +219,9 @@
       <p class="ltk-final__text">{{ section.settings.final_text }}</p>
     {%- endif -%}
     <a href="#choisir-modele" class="ltk-btn ltk-btn--primary ltk-js-start" data-cta="final">{{ section.settings.hero_cta_label }}</a>
-    <a href="{{ wa_link }}" class="ltk-btn ltk-btn--wa" data-cta="final-wa" data-wa-source="final" target="_blank" rel="noopener">
+    <a href="{{ wa_link }}" class="ltk-btn ltk-btn--wa" data-wa-source="final" target="_blank" rel="noopener">
       Une question&nbsp;? Réponse en quelques minutes sur WhatsApp
     </a>
-
-    {%- if section.settings.callback_enabled -%}
-      {%- render 'ltk-callback', title: section.settings.callback_title, text: section.settings.callback_text -%}
-    {%- endif -%}
   </section>
 
   {%- comment -%} ===== Footer minimal ===== {%- endcomment -%}
@@ -395,7 +390,7 @@
       new IntersectionObserver(function (entries) {
         pickerSeen = entries[0].isIntersecting;
         update();
-      }, { threshold: 0.15 }).observe(picker);
+      }, { threshold: 0 }).observe(picker);
     }
 
     /* Vidéos : chargement + lecture uniquement quand visibles (verrou perf) */

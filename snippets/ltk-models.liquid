@@ -1,0 +1,102 @@
+{%- comment -%}
+  Landing /pages/personnalisation : liste complète des modèles par marque +
+  lien WhatsApp avec la voiture déjà écrite.
+  Remplace la carte « + de 80 modèles » qui ouvrait WhatsApp alors que le
+  visiteur cherchait son modèle (clics comptés, messages jamais envoyés).
+  Le lien WhatsApp n'a de href qu'une fois la voiture saisie : un clic à vide
+  n'est donc ni suivi comme conversion ni envoyé au registre.
+  Styles : variables --ltk-* de sections/landing-tiktok.liquid.
+
+  Paramètres : wa_number
+{%- endcomment -%}
+{%- liquid
+  assign handles = 'volant-bmw,volant-audi,volant-mercedes,volant-volkswagen,volant-seat,volant-personnalise-skoda,volant-ford,volant-tesla,volant-porsche,volant-lamborghini,volant-personnalise-alfa-romeo,volant-personnalise-jeep' | split: ','
+  assign names = 'BMW,Audi,Mercedes,Volkswagen,Seat / Cupra,Skoda,Ford,Tesla,Porsche,Lamborghini,Alfa Romeo,Jeep' | split: ','
+-%}
+<div class="ltk-models" id="tous-les-modeles">
+  <h3 class="ltk-models__title">Votre voiture n'est pas au-dessus&nbsp;?</h3>
+  <p class="ltk-sub">Choisissez votre marque, puis votre modèle.</p>
+  {%- for handle in handles -%}
+    {%- assign c = collections[handle] -%}
+    {%- if c.products_count > 0 -%}
+      <details class="ltk-models__brand">
+        <summary>
+          {{ names[forloop.index0] }}
+          <span class="ltk-faq__chevron" aria-hidden="true"></span>
+        </summary>
+        <ul>
+          {%- for p in c.products limit: 40 -%}
+            <li>
+              <a href="/products/{{ p.handle }}?start=config" data-cta="liste-modeles" data-handle="{{ p.handle }}">
+                <span>{{ p.title | replace: 'Volant Personnalisé ', '' | replace: 'Volant ', '' | split: ' — ' | first | escape }}</span>
+                <span class="ltk-models__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </details>
+    {%- endif -%}
+  {%- endfor -%}
+
+  <div class="ltk-models__ask" data-wa-source="picker">
+    <label for="ltk-ask-car">Votre modèle n'est pas dans la liste&nbsp;? Indiquez votre voiture&nbsp;:</label>
+    <input id="ltk-ask-car" type="text" maxlength="80" autocomplete="off" placeholder="Ex. Peugeot 308 GTI 2018">
+    <a class="ltk-btn ltk-btn--wa" id="ltk-ask-wa" role="button" tabindex="0" aria-disabled="true" data-base="https://wa.me/{{ wa_number }}?text=" target="_blank" rel="noopener">
+      Vérifier sur WhatsApp
+    </a>
+    <p class="ltk-models__hint" id="ltk-ask-hint" role="status" hidden>Écrivez d'abord le modèle de votre voiture.</p>
+  </div>
+</div>
+
+<style>
+  .ltk-models { max-width: 700px; margin: 40px auto 0; }
+  .ltk-models__title { font-size: 20px; text-align: center; margin-bottom: 6px !important; }
+  .ltk-models__brand { border-bottom: 1px solid var(--ltk-line); }
+  .ltk-models__brand summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 6px; font-weight: 600; }
+  .ltk-models__brand summary::-webkit-details-marker { display: none; }
+  .ltk-models__brand ul { list-style: none; margin: 0 0 12px; padding: 0; }
+  .ltk .ltk-models__brand li a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 46px; padding: 8px 12px; font-size: 14px; background: var(--ltk-surface); border-top: 1px solid var(--ltk-line); }
+  .ltk-models__go { color: var(--ltk-gold); }
+  .ltk-models__ask { margin-top: 28px; }
+  .ltk-models__ask label { display: block; font-size: 14px; color: var(--ltk-muted); margin-bottom: 8px; text-align: center; }
+  .ltk-models__ask input { display: block; width: 100%; max-width: 420px; margin: 0 auto; min-height: 48px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ltk-text); background: var(--ltk-bg); border: 1px solid var(--ltk-line); border-radius: 0; }
+  .ltk-models__ask input:focus { outline: none; border-color: var(--ltk-gold); }
+  .ltk-models__ask .ltk-btn { cursor: pointer; }
+  .ltk-models__hint { margin-top: 8px !important; text-align: center; font-size: 13px; color: var(--ltk-gold); }
+</style>
+
+<script>
+  (function () {
+    'use strict';
+    var input = document.getElementById('ltk-ask-car');
+    var link = document.getElementById('ltk-ask-wa');
+    var hint = document.getElementById('ltk-ask-hint');
+    if (!input || !link) return;
+
+    function refresh() {
+      var car = input.value.trim().replace(/\s+/g, ' ');
+      if (car.length < 2) {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        return;
+      }
+      link.href = link.getAttribute('data-base') +
+        encodeURIComponent('Bonjour, je souhaite un volant sur mesure pour ma voiture : ' + car + '. Pouvez-vous me conseiller ?');
+      link.removeAttribute('aria-disabled');
+      hint.hidden = true;
+    }
+    function askCar() {
+      hint.hidden = false;
+      input.focus();
+    }
+    input.addEventListener('input', refresh);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); link.click(); }
+    });
+    link.addEventListener('click', function () { if (!link.hasAttribute('href')) askCar(); });
+    link.addEventListener('keydown', function (e) {
+      if (!link.hasAttribute('href') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); askCar(); }
+    });
+    refresh();
+  })();
+</script>
