@@ -1,0 +1,95 @@
+{%- comment -%}
+  Demande de rappel « Être recontacté » (landing /pages/personnalisation).
+  Formulaire de contact Shopify natif → e-mail à la boutique, aucun stockage
+  tiers. Réf. et code de vente (window.lavWaRef / lavWaCode,
+  snippets/wa-attribution.liquid) ajoutés à l'envoi pour rattacher une vente
+  au clic Google Ads, comme une conversation WhatsApp.
+  Styles basés sur les variables --ltk-* de sections/landing-tiktok.liquid.
+
+  Paramètres : title, text
+{%- endcomment -%}
+<div class="ltk-callback" id="rappel">
+  {%- form 'contact', id: 'ltk-callback-form', class: 'ltk-callback__form' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="ltk-callback__ok" role="status" data-ltk-callback-ok>
+        Merci&nbsp;! Un conseiller vous écrit sur WhatsApp très rapidement.
+      </p>
+    {%- else -%}
+      <p class="ltk-callback__title">{{ title }}</p>
+      {%- if text != blank -%}
+        <p class="ltk-callback__text">{{ text }}</p>
+      {%- endif -%}
+      {%- if form.errors -%}
+        <p class="ltk-callback__error" role="alert">Vérifiez votre numéro puis réessayez.</p>
+      {%- endif -%}
+
+      <input type="hidden" name="contact[email]" value="rappel-landing@les-as-du-volant.com">
+      <input type="hidden" name="contact[Demande]" value="Rappel WhatsApp — landing personnalisation">
+      <input type="hidden" name="contact[Réf]" value="" data-ltk-ref>
+      <input type="hidden" name="contact[Code vente]" value="" data-ltk-code>
+
+      <label class="ltk-callback__label" for="ltk-cb-phone">Votre numéro WhatsApp</label>
+      <input class="ltk-callback__input" id="ltk-cb-phone" type="tel" name="contact[Téléphone]"
+        required autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"
+        pattern="^[+0-9 ().-]{8,20}$" title="Numéro de téléphone (ex. 06 12 34 56 78)">
+
+      <label class="ltk-callback__label" for="ltk-cb-car">Votre voiture <span>(facultatif)</span></label>
+      <input class="ltk-callback__input" id="ltk-cb-car" type="text" name="contact[Voiture]"
+        autocomplete="off" maxlength="80" placeholder="Ex. Golf 7 GTI">
+
+      <label class="ltk-callback__consent">
+        <input type="checkbox" name="contact[Consentement]" value="Oui — accepte d'être contacté sur WhatsApp" required>
+        <span>J'accepte d'être contacté par Les As du Volant sur WhatsApp au sujet de ma demande.</span>
+      </label>
+
+      <button type="submit" class="ltk-btn ltk-btn--primary ltk-callback__submit">Être recontacté</button>
+      <p class="ltk-callback__legal">
+        Votre numéro sert uniquement à répondre à cette demande.
+        <a href="/policies/privacy-policy">Confidentialité</a>
+      </p>
+    {%- endif -%}
+  {%- endform -%}
+</div>
+
+<style>
+  .ltk-callback { max-width: 420px; margin: 32px auto 0; padding-top: 28px; border-top: 1px solid var(--ltk-line); text-align: left; }
+  .ltk-callback__title { font-family: var(--font-heading-family), serif; font-size: 20px; text-align: center; }
+  .ltk-callback__text { color: var(--ltk-muted); font-size: 14px; text-align: center; margin: 6px 0 18px; }
+  .ltk-callback__label { display: block; font-size: 13px; margin: 14px 0 6px; }
+  .ltk-callback__label span { color: var(--ltk-muted); }
+  .ltk-callback__input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; font-size: 16px; font-family: inherit; color: var(--ltk-text); background: var(--ltk-bg); border: 1px solid var(--ltk-line); border-radius: 0; }
+  .ltk-callback__input:focus { outline: none; border-color: var(--ltk-gold); }
+  .ltk-callback__consent { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 18px; font-size: 13px; color: var(--ltk-muted); cursor: pointer; }
+  .ltk-callback__consent input { width: 18px; height: 18px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--ltk-gold); }
+  .ltk .ltk-callback__submit { width: 100%; max-width: none; min-width: 0; border: 0; cursor: pointer; font-family: inherit; }
+  .ltk-callback__legal { font-size: 12px; color: #8a8a8a; margin-top: 10px; text-align: center; }
+  .ltk .ltk-callback__legal a { text-decoration: underline; }
+  .ltk-callback__error { color: #ff8a80; font-size: 14px; text-align: center; margin-bottom: 8px; }
+  .ltk-callback__ok { font-size: 16px; color: var(--ltk-wa); text-align: center; padding: 8px 0; }
+</style>
+
+<script>
+  (function () {
+    'use strict';
+    /* Demande de rappel : Réf. / code de vente au moment de l'envoi + tracking */
+    var cb = document.getElementById('ltk-callback-form');
+    if (cb) {
+      cb.addEventListener('submit', function () {
+        var ref = typeof window.lavWaRef === 'function' ? window.lavWaRef() : '';
+        var code = typeof window.lavWaCode === 'function' ? window.lavWaCode() : '';
+        var r = cb.querySelector('[data-ltk-ref]');
+        var c = cb.querySelector('[data-ltk-code]');
+        if (r) r.value = ref || 'direct';
+        if (c) c.value = code || '—';
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'callback_request', wa_ref: ref, page_url: window.location.pathname });
+        if (typeof window.clarity === 'function') window.clarity('event', 'callback_request');
+      });
+      if (cb.querySelector('[data-ltk-callback-ok]') || /[?&]contact_posted=true/.test(window.location.search)) {
+        cb.scrollIntoView({ block: 'center' });
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'callback_request_sent' });
+      }
+    }
+  })();
+</script>

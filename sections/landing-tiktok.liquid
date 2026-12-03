@@ -223,6 +223,10 @@
     <a href="{{ wa_link }}" class="ltk-btn ltk-btn--wa" data-cta="final-wa" data-wa-source="final" target="_blank" rel="noopener">
       Une question&nbsp;? Réponse en quelques minutes sur WhatsApp
     </a>
+
+    {%- if section.settings.callback_enabled -%}
+      {%- render 'ltk-callback', title: section.settings.callback_title, text: section.settings.callback_text -%}
+    {%- endif -%}
   </section>
 
   {%- comment -%} ===== Footer minimal ===== {%- endcomment -%}
@@ -463,7 +467,12 @@
     { "type": "header", "content": "CTA final" },
     { "type": "text", "id": "final_title", "label": "Titre", "default": "Votre volant n'attend que vous" },
     { "type": "textarea", "id": "final_text", "label": "Texte", "default": "Configuration en ligne en 2 minutes. Visuel 3D offert avant réalisation." },
-    { "type": "text", "id": "whatsapp_number", "label": "Numéro WhatsApp (sans +)", "default": "33644650200" }
+    { "type": "text", "id": "whatsapp_number", "label": "Numéro WhatsApp (sans +)", "default": "33644650200" },
+
+    { "type": "header", "content": "Demande de rappel" },
+    { "type": "checkbox", "id": "callback_enabled", "label": "Afficher le formulaire « Être recontacté »", "default": true, "info": "Les demandes arrivent par e-mail (formulaire de contact Shopify)." },
+    { "type": "text", "id": "callback_title", "label": "Titre", "default": "Pas le temps maintenant ?" },
+    { "type": "textarea", "id": "callback_text", "label": "Texte", "default": "Laissez votre numéro : un conseiller vous écrit sur WhatsApp." }
   ],
   "blocks": [
     {
