@@ -5,10 +5,25 @@
   + paragraphes de réponse, jusqu'au <h2> suivant.
   Rien n'est émis si la description n'a pas de FAQ, ni sur les pages 2+.
   Ajouté le 21/11/2026 (audit SEO vs NTech).
+  Étendu aux articles de blog le 04/12/2026 (agent SEO/GEO), avec les
+  variantes de FAQ rencontrées dans les articles (voir plus bas).
 {%- endcomment -%}
-{%- if request.page_type == 'collection' and current_page == 1 -%}
+{%- liquid
+  # Liquid évalue and/or de droite à gauche : condition calculée à part.
+  assign faq_enabled = false
+  if request.page_type == 'article'
+    assign faq_enabled = true
+  elsif request.page_type == 'collection' and current_page == 1
+    assign faq_enabled = true
+  endif
+-%}
+{%- if faq_enabled -%}
   {%- liquid
-    assign desc = collection.description
+    if request.page_type == 'article'
+      assign desc = article.content
+    else
+      assign desc = collection.description
+    endif
     assign marker = ''
     if desc contains '>Questions fr'
       assign marker = '>Questions fr'
@@ -45,6 +60,84 @@
         assign a_json = answer | json
         assign entities = entities | append: '{"@type":"Question","name":' | append: q_json | append: ',"acceptedAnswer":{"@type":"Answer","text":' | append: a_json | append: '}}'
       endfor
+    endif
+
+    # Autres formats (articles de blog), essayés seulement si le format
+    # h2/h3 ci-dessus n'a rien donné. Le repère doit être le texte d'un
+    # titre (h2 ou h3) ; la FAQ va de ce titre au <h2> suivant. Dans l'ordre :
+    # questions en <h3>, questions en <h4>, puis paragraphes
+    # <p><strong>Question ?</strong> Réponse</p>. Seules les vraies
+    # questions (avec « ? ») sont gardées.
+    if entities == '' and marker != ''
+      assign after_marker = desc | split: marker | last
+      assign faq_zone = ''
+      assign heading_closers = '</h2>,</h3>' | split: ','
+      for heading_closer in heading_closers
+        assign heading_parts = after_marker | split: heading_closer
+        if heading_parts.size > 1
+          assign heading_text = heading_parts[0]
+          unless heading_text contains '<'
+            assign faq_zone = after_marker | remove_first: heading_text | remove_first: heading_closer | split: '<h2' | first
+            break
+          endunless
+        endif
+      endfor
+
+      if faq_zone != blank
+        assign faq_tags = 'h3,h4' | split: ','
+        for faq_tag in faq_tags
+          if entities != ''
+            break
+          endif
+          assign open_tag = '<' | append: faq_tag
+          assign close_tag = '</' | append: faq_tag | append: '>'
+          assign chunks = faq_zone | split: open_tag
+          for chunk in chunks offset: 1
+            assign chunk_parts = chunk | split: close_tag
+            if chunk_parts.size < 2
+              continue
+            endif
+            assign question = open_tag | append: chunk_parts[0] | append: close_tag | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip_newlines | strip
+            assign answer = chunk_parts[1] | split: '<h' | first | replace: '</p>', ' ' | replace: '<br>', ' ' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip_newlines | strip
+            unless question contains '?'
+              continue
+            endunless
+            if answer == blank
+              continue
+            endif
+            unless entities == ''
+              assign entities = entities | append: ','
+            endunless
+            assign q_json = question | json
+            assign a_json = answer | json
+            assign entities = entities | append: '{"@type":"Question","name":' | append: q_json | append: ',"acceptedAnswer":{"@type":"Answer","text":' | append: a_json | append: '}}'
+          endfor
+        endfor
+
+        if entities == ''
+          assign paras = faq_zone | split: '<strong'
+          for para in paras offset: 1
+            assign para_parts = para | split: '</strong>'
+            if para_parts.size < 2
+              continue
+            endif
+            assign question = '<strong' | append: para_parts[0] | append: '</strong>' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip_newlines | strip
+            assign answer = para_parts[1] | split: '</p>' | first | replace: '<br>', ' ' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip_newlines | strip
+            unless question contains '?'
+              continue
+            endunless
+            if answer == blank
+              continue
+            endif
+            unless entities == ''
+              assign entities = entities | append: ','
+            endunless
+            assign q_json = question | json
+            assign a_json = answer | json
+            assign entities = entities | append: '{"@type":"Question","name":' | append: q_json | append: ',"acceptedAnswer":{"@type":"Answer","text":' | append: a_json | append: '}}'
+          endfor
+        endif
+      endif
     endif
   -%}
   {%- if entities != '' -%}
