@@ -41,7 +41,18 @@
     {% if template.name == 'index' %}
       <meta name="description" content="Volant personnalisé sur mesure pour Audi, BMW, Mercedes, Porsche, Tesla : cuir, Alcantara, carbone. Visuel 3D avant réalisation, garantie 5 ans.">
     {% elsif page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
+      {%- liquid
+        # Sans description SEO, Shopify génère ~320 caractères depuis le contenu.
+        # Bing (erreur « Meta Description too long ») et Google coupent vers 160 :
+        # on raccourcit au dernier mot entier. Les descriptions <= 160 restent intactes.
+        assign meta_description = page_description | strip_newlines | strip
+        if meta_description.size > 160
+          assign meta_description = meta_description | truncate: 157, ''
+          assign meta_last_word = meta_description | split: ' ' | last
+          assign meta_description = meta_description | remove_last: meta_last_word | strip | append: '…'
+        endif
+      -%}
+      <meta name="description" content="{{ meta_description | escape }}">
     {% endif %}
 
     {% render 'breadcrumb-jsonld' %}
