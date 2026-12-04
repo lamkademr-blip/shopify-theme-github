@@ -65,6 +65,12 @@
       "unit": "px",
       "label": "Espace en-dessous",
       "default": 30
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Paragraphe sous le titre (optionnel)",
+      "info": "Court texte de présentation : marque, prix, délais, garantie. Lu par Google et les moteurs IA."
     }
   ],
   "presets": [
@@ -85,6 +91,11 @@
   ">
     {{ section.settings.title }}
   </h2>
+  {%- if section.settings.intro != blank -%}
+    <div class="custom-title-section__intro" style="color: {{ section.settings.title_color }}; text-align: {{ section.settings.text_align }};">
+      {{ section.settings.intro }}
+    </div>
+  {%- endif -%}
 </div>
 
 <style>
@@ -95,5 +106,13 @@
   .custom-title-section h2 {
     font-weight: 700;
     line-height: 1.2;
+  }
+
+  .custom-title-section__intro {
+    max-width: 820px;
+    margin: 16px auto 0;
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0.9;
   }
 </style>
