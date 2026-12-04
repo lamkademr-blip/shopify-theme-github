@@ -396,26 +396,36 @@
   customElements.define('sticky-header', StickyHeader);
 {% endjavascript %}
 
+{%- comment -%}
+  Organization : seuls les réseaux renseignés sont listés (les champs vides
+  produisaient des "" dans sameAs, invalides pour Google) et l'URL est celle
+  de la boutique, pas de la page courante (04/12/2026, agent SEO/GEO).
+{%- endcomment -%}
+{%- liquid
+  assign org_same_as = ''
+  assign org_links = settings.social_twitter_link | append: '|' | append: settings.social_facebook_link | append: '|' | append: settings.social_pinterest_link | append: '|' | append: settings.social_instagram_link | append: '|' | append: settings.social_tiktok_link | append: '|' | append: settings.social_tumblr_link | append: '|' | append: settings.social_snapchat_link | append: '|' | append: settings.social_youtube_link | append: '|' | append: settings.social_vimeo_link | split: '|'
+  for link in org_links
+    if link != blank
+      unless org_same_as == ''
+        assign org_same_as = org_same_as | append: ','
+      endunless
+      assign link_json = link | json
+      assign org_same_as = org_same_as | append: link_json
+    endif
+  endfor
+-%}
 <script type="application/ld+json">
   {
-    "@context": "http://schema.org",
+    "@context": "https://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
     {% if settings.logo %}
       "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
     {% endif %}
-    "sameAs": [
-      {{ settings.social_twitter_link | json }},
-      {{ settings.social_facebook_link | json }},
-      {{ settings.social_pinterest_link | json }},
-      {{ settings.social_instagram_link | json }},
-      {{ settings.social_tiktok_link | json }},
-      {{ settings.social_tumblr_link | json }},
-      {{ settings.social_snapchat_link | json }},
-      {{ settings.social_youtube_link | json }},
-      {{ settings.social_vimeo_link | json }}
-    ],
-    "url": {{ request.origin | append: page.url | json }}
+    {%- if org_same_as != '' %}
+    "sameAs": [{{ org_same_as }}],
+    {%- endif %}
+    "url": {{ request.origin | json }}
   }
 </script>
 

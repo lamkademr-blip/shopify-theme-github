@@ -5,10 +5,27 @@
   + paragraphes de réponse, jusqu'au <h2> suivant.
   Rien n'est émis si la description n'a pas de FAQ, ni sur les pages 2+.
   Ajouté le 21/11/2026 (audit SEO vs NTech).
+  Étendu aux articles de blog le 04/12/2026 (agent SEO/GEO) : même
+  structure h2 « Questions fréquentes » + h3 dans le corps de l'article.
 {%- endcomment -%}
-{%- if request.page_type == 'collection' and current_page == 1 -%}
+{%- liquid
+  comment
+    Liquid évalue and/or de droite à gauche : condition calculée à part.
+  endcomment
+  assign faq_enabled = false
+  if request.page_type == 'article'
+    assign faq_enabled = true
+  elsif request.page_type == 'collection' and current_page == 1
+    assign faq_enabled = true
+  endif
+-%}
+{%- if faq_enabled -%}
   {%- liquid
-    assign desc = collection.description
+    if request.page_type == 'article'
+      assign desc = article.content
+    else
+      assign desc = collection.description
+    endif
     assign marker = ''
     if desc contains '>Questions fr'
       assign marker = '>Questions fr'
@@ -45,6 +62,48 @@
         assign a_json = answer | json
         assign entities = entities | append: '{"@type":"Question","name":' | append: q_json | append: ',"acceptedAnswer":{"@type":"Answer","text":' | append: a_json | append: '}}'
       endfor
+    endif
+
+    comment
+      Second format (articles de blog) : un <h3> « FAQ – … » suivi de
+      paragraphes <p><strong>Question ?</strong> Réponse</p>. Utilisé
+      seulement si le format h2/h3 n'a rien donné et si le repère est
+      bien le texte d'un <h3>. Seules les questions (avec « ? ») sont gardées.
+    endcomment
+    if entities == '' and marker != ''
+      assign after_marker = desc | split: marker | last
+      assign tail = after_marker | split: '</h3>'
+      assign heading_is_h3 = false
+      if tail.size > 1
+        assign heading_text = tail[0]
+        unless heading_text contains '<'
+          assign heading_is_h3 = true
+        endunless
+      endif
+      if heading_is_h3
+        assign zone = tail[1] | split: '<h2' | first | split: '<h3' | first
+        assign paras = zone | split: '<strong>'
+        for para in paras offset: 1
+          assign para_parts = para | split: '</strong>'
+          if para_parts.size < 2
+            continue
+          endif
+          assign question = para_parts[0] | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip_newlines | strip
+          assign answer = para_parts[1] | split: '</p>' | first | replace: '<br>', ' ' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip_newlines | strip
+          unless question contains '?'
+            continue
+          endunless
+          if answer == blank
+            continue
+          endif
+          unless entities == ''
+            assign entities = entities | append: ','
+          endunless
+          assign q_json = question | json
+          assign a_json = answer | json
+          assign entities = entities | append: '{"@type":"Question","name":' | append: q_json | append: ',"acceptedAnswer":{"@type":"Answer","text":' | append: a_json | append: '}}'
+        endfor
+      endif
     endif
   -%}
   {%- if entities != '' -%}
