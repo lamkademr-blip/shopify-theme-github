@@ -52,7 +52,7 @@
           assign meta_description = meta_description | remove_last: meta_last_word | strip | append: '…'
         endif
       -%}
-      <meta name="description" content="{{ meta_description | escape }}">
+      <meta name="description" content="{{ meta_description | escape_once }}">
     {% endif %}
 
     {% render 'breadcrumb-jsonld' %}
