@@ -1,0 +1,61 @@
+{%- comment -%}
+  Encadré de liens internes en fin d'article (agent SEO/GEO, 07/12/2026).
+  - Renvoie vers le guide « prix, délais et légalité » (publié le 04/12/2026,
+    sans lien interne jusqu'ici) pour qu'il soit exploré et cité.
+  - Si l'article parle d'une marque vendue, renvoie vers sa collection :
+    les articles Mercedes, BMW, Audi et Golf reçoivent des milliers
+    d'impressions Google, alors que les collections perdent des positions.
+{%- endcomment -%}
+{%- liquid
+  assign guide_handle = 'volant-personnalise-guide-prix-delais-legalite'
+  assign haystack = article.title | append: ' ' | append: article.handle | downcase
+  assign brand_label = ''
+  assign brand_url = ''
+
+  if haystack contains 'bmw'
+    assign brand_label = 'BMW'
+    assign brand_url = '/collections/volant-bmw'
+  elsif haystack contains 'mercedes'
+    assign brand_label = 'Mercedes'
+    assign brand_url = '/collections/volant-mercedes'
+  elsif haystack contains 'audi'
+    assign brand_label = 'Audi'
+    assign brand_url = '/collections/volant-audi'
+  elsif haystack contains 'tesla'
+    assign brand_label = 'Tesla'
+    assign brand_url = '/collections/volant-tesla'
+  elsif haystack contains 'volkswagen' or haystack contains 'golf' or haystack contains 'polo' or haystack contains 'scirocco' or haystack contains 'tiguan'
+    assign brand_label = 'Volkswagen'
+    assign brand_url = '/collections/volant-volkswagen'
+  elsif haystack contains 'skoda'
+    assign brand_label = 'Skoda'
+    assign brand_url = '/collections/volant-personnalise-skoda'
+  elsif haystack contains 'renault' or haystack contains 'clio' or haystack contains 'megane'
+    assign brand_label = 'Renault'
+    assign brand_url = '/collections/volant-renault'
+  endif
+
+  assign show_guide = true
+  if article.handle == guide_handle
+    assign show_guide = false
+  endif
+-%}
+{%- if show_guide or brand_url != blank -%}
+  <aside class="article-volant-links page-width page-width--narrow" aria-label="Volants personnalisés">
+    <p class="article-volant-links__title"><strong>Envie d'un volant personnalisé ?</strong></p>
+    <ul class="article-volant-links__list">
+      {%- if brand_url != blank -%}
+        <li><a href="{{ brand_url }}">Voir nos volants {{ brand_label }} sur mesure</a> : airbag conservé, garantie 5 ans.</li>
+      {%- endif -%}
+      {%- if show_guide -%}
+        <li><a href="/blogs/infos/{{ guide_handle }}">Volant personnalisé : prix, délais et légalité (guide)</a></li>
+      {%- endif -%}
+    </ul>
+  </aside>
+  <style>
+    .article-volant-links { margin-top: 3rem; margin-bottom: 3rem; }
+    .article-volant-links__title { margin: 0 0 0.8rem; }
+    .article-volant-links__list { margin: 0; padding: 1.6rem 2rem 1.6rem 3.6rem; border: 1px solid rgba(var(--color-foreground), 0.15); border-radius: 8px; line-height: 1.7; }
+    .article-volant-links__list a { text-decoration: underline; }
+  </style>
+{%- endif -%}
