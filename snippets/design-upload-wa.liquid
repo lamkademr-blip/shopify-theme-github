@@ -22,7 +22,7 @@
   <div class="lav-dz__head">
     <div class="lav-dz__text">
       <p class="lav-dz__title">Déjà un design en tête ?</p>
-      <p class="lav-dz__sub">Envoyez-le nous ici : nous vous répondons sur WhatsApp.</p>
+      <p class="lav-dz__sub">Pas besoin de remplir les options : envoyez-le nous ici, nous vous répondons sur WhatsApp.</p>
     </div>
     {%- assign dz_imgs = product.media | where: 'media_type', 'image' -%}
     {%- if dz_imgs.size > 0 -%}
@@ -82,6 +82,21 @@
     var hint = root.querySelector('[data-lav-dz-hint]');
     var btn = root.querySelector('[data-lav-dz-btn]');
     var url = null;
+
+    // Placé AVANT les options (titre « Composez votre volant » + #ymq-box) :
+    // l'app YMQ s'injecte en différé, on attend jusqu'à 15 s. Sans options,
+    // le bloc reste sous « Ajouter au panier ».
+    var tries = 0;
+    (function place() {
+      var box = document.getElementById('ymq-box');
+      var anchor = box && (box.parentElement.querySelector('.config-cta-heading') || box);
+      if (anchor) {
+        anchor.parentElement.insertBefore(root, anchor);
+        root.classList.add('lav-dz--top');
+      } else if (++tries < 30) {
+        setTimeout(place, 500);
+      }
+    })();
 
     input.addEventListener('change', function () {
       var f = input.files && input.files[0];

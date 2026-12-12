@@ -9,6 +9,11 @@
   background: rgba(var(--color-foreground), 0.03);
 }
 
+/* Au-dessus des options : un peu plus d'air avant « Composez votre volant » */
+.lav-dz--top {
+  margin: 1.2rem 0 2.4rem;
+}
+
 .lav-dz__head {
   display: flex;
   align-items: center;
