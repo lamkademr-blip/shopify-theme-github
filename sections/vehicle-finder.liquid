@@ -18,9 +18,7 @@
   assign current_handle = ''
   if template.name == 'collection'
     assign current_handle = collection.handle
-    comment
-      Uniquement sur les collections de volants (pas accessoires, calandres…).
-    endcomment
+    # Uniquement sur les collections de volants (pas accessoires, calandres…)
     unless collection.handle contains 'volant'
       assign brand_links = blank
     endunless
