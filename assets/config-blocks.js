@@ -30,7 +30,7 @@
   ];
 
   var RX = {
-    technique: /transmission|chauffage|line ?assist|lane ?assist|bo[iî]te de vitesse/i,
+    technique: /transmission|chauffage|chauffant|line ?assist|lane ?assist|bo[iî]te de vitesse/i,
     options: /shift ?leds?|airbag|start ?(and|&)? ?stop|palette|pack|personnalisations? suppl|[ée]cran|leds?\b/i,
     couleurs: /surpiq|rappel|contour des boutons|symbole|garniture|insert/i
   };
@@ -69,6 +69,7 @@
     });
     if (boxes.length < 6) return false; // jeu trop court : on laisse tel quel
 
+    var numbered = boxes.some(function (b) { return !!majorOf(labelOf(b)); });
     var groupOfMajor = {};
     var current = 'matiere';
     var buckets = { matiere: [], couleurs: [], options: [], technique: [] };
@@ -79,6 +80,11 @@
       if (major) {
         if (!groupOfMajor[major]) groupOfMajor[major] = classify(title);
         current = groupOfMajor[major];
+      } else if (!numbered && getComputedStyle(box).display !== 'none' && title.length > 2) {
+        // Jeux sans numéros (Golf…) : un bloc visible au chargement est une
+        // question principale → classée par mots-clés. Les blocs masqués sont
+        // des sous-questions conditionnelles : elles suivent leur parent.
+        current = classify(title);
       }
       buckets[current].push(box);
     });
