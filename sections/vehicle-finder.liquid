@@ -85,7 +85,11 @@
     function modelName(title, brand) {
       var t = title.replace(/^\s*volant\s+(personnalis[ée]e?s?\s+)?/i, '');
       var re = new RegExp('^' + brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ée]/g, '[ée]') + '\\s+', 'i');
-      t = t.replace(re, '').replace(/^\s*(pour|style)\s+/i, function (m) { return m; });
+      t = t
+        .replace(re, '')
+        .replace(/^-?\s*benz\s+/i, '')          // « Mercedes-Benz AMG » → « AMG »
+        .split(/\s+[—–-]\s+/)[0]                // coupe les accroches « — Carbone, Alcantara… »
+        .replace(/\s+personnalis[ée]e?s?\b/i, ''); // « Golf 7 Personnalisé GTI » → « Golf 7 GTI »
       return t.trim() || title;
     }
 
@@ -101,7 +105,7 @@
     function fillModels() {
       modelSel.innerHTML = '<option value="">Modèle</option>';
       var b = data[brandSel.value];
-      if (!b) { modelSel.disabled = true; go.disabled = true; return; }
+      if (!b) { modelSel.disabled = true; go.disabled = true; go.textContent = 'Voir mon volant'; return; }
       b.m
         .map(function (m) { return { t: modelName(m.t, b.t), u: m.u }; })
         .sort(function (x, y) { return x.t.localeCompare(y.t, 'fr', { numeric: true }); })
