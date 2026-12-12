@@ -166,7 +166,7 @@
       var src = document.getElementById('ymq-addons-price');
       var add = parseAmount(src ? src.textContent : '');
       amount.textContent = formatEUR(base + add);
-      addonsEl.textContent = add > 0 ? 'dont +' + formatEUR(add) + ' d\'options' : 'options de base incluses';
+      addonsEl.textContent = add > 0 ? 'dont +' + formatEUR(add) + ' d\'options' : 'aucune option payante';
     }
     update();
 
