@@ -18,6 +18,12 @@
   assign current_handle = ''
   if template.name == 'collection'
     assign current_handle = collection.handle
+    comment
+      Uniquement sur les collections de volants (pas accessoires, calandres…).
+    endcomment
+    unless collection.handle contains 'volant'
+      assign brand_links = blank
+    endunless
   endif
 -%}
 {%- if brand_links != blank -%}
