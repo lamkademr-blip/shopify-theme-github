@@ -68,7 +68,13 @@
       if (!el) return;
       var header = document.querySelector('.section-header, sticky-header');
       var offset = (header ? header.getBoundingClientRect().height : 0) + 16;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+      var target = Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
+      var start = window.scrollY;
+      window.scrollTo({ top: target, behavior: 'smooth' });
+      // Repli : certains navigateurs ignorent le défilement doux → saut direct.
+      setTimeout(function () {
+        if (Math.abs(window.scrollY - start) < 2 && Math.abs(target - start) > 2) window.scrollTo(0, target);
+      }, 600);
       el.classList.remove('lav-3v-flash');
       void el.offsetWidth;
       el.classList.add('lav-3v-flash');
