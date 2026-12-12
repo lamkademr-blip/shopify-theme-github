@@ -500,10 +500,19 @@
         "show_view_all": true,
         "color_scheme": "scheme-1"
       }
+    },
+    "vehicle_finder": {
+      "type": "vehicle-finder",
+      "settings": {
+        "title": "Trouvez le volant de votre voiture",
+        "subtitle": "Choisissez votre marque puis votre modèle.",
+        "color_scheme": "scheme-1"
+      }
     }
   },
   "order": [
     "1769011966061244b5",
+    "vehicle_finder",
     "titre_7xhXj8",
     "1768995084527ed5d7",
     "before_GWCn4d",

@@ -1,0 +1,150 @@
+{%- comment -%}
+  Sélecteur de véhicule « Marque → Modèle » (accueil + collections).
+  Source : menu principal › Volants › Par marque (chaque lien = une collection
+  marque) et les produits volant de chaque collection. Ajouter une marque au
+  menu l'ajoute ici, sans toucher au code.
+  Sur une collection marque, la marque est présélectionnée.
+  « Mon modèle n'est pas listé » → WhatsApp (suivi Réf. automatique).
+{%- endcomment -%}
+{%- liquid
+  assign brand_links = blank
+  for top in linklists['main-menu'].links
+    for sub in top.links
+      if sub.title == 'Par marque'
+        assign brand_links = sub.links
+      endif
+    endfor
+  endfor
+  assign current_handle = ''
+  if template.name == 'collection'
+    assign current_handle = collection.handle
+  endif
+-%}
+{%- if brand_links != blank -%}
+{{ 'vehicle-finder.css' | asset_url | stylesheet_tag }}
+<div class="lav-vf color-{{ section.settings.color_scheme }} gradient" data-lav-vf>
+  <div class="page-width">
+    <div class="lav-vf__inner">
+      <div class="lav-vf__head">
+        <p class="lav-vf__title">{{ section.settings.title | escape }}</p>
+        <p class="lav-vf__sub">{{ section.settings.subtitle | escape }}</p>
+      </div>
+      <div class="lav-vf__form">
+        <label class="lav-vf__field">
+          <span class="visually-hidden">Marque</span>
+          <select data-lav-vf-brand>
+            <option value="">Marque</option>
+          </select>
+        </label>
+        <label class="lav-vf__field">
+          <span class="visually-hidden">Modèle</span>
+          <select data-lav-vf-model disabled>
+            <option value="">Modèle</option>
+          </select>
+        </label>
+        <button type="button" class="lav-vf__btn" data-lav-vf-go disabled>Voir mon volant</button>
+      </div>
+      <a class="lav-vf__missing" href="https://wa.me/33644650200?text={{ 'Bonjour, je ne trouve pas mon véhicule sur le site. Mon modèle et année : ' | url_encode }}" target="_blank" rel="noopener">
+        Votre modèle n'est pas listé ? Demandez-nous sur WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" data-lav-vf-data>
+  [
+  {%- for b in brand_links -%}
+    {%- if b.type == 'collection_link' -%}
+      {%- assign c = b.object -%}
+      {"t": {{ b.title | json }}, "h": {{ c.handle | json }}, "u": {{ c.url | json }}, "m": [
+        {%- assign first = true -%}
+        {%- for p in c.products limit: 60 -%}
+          {%- if p.type != 'Accessoire intérieur' and p.available -%}
+            {%- unless first -%},{%- endunless -%}{"t": {{ p.title | json }}, "u": {{ p.url | json }}}
+            {%- assign first = false -%}
+          {%- endif -%}
+        {%- endfor -%}
+      ]}{%- unless forloop.last -%},{%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+  ]
+</script>
+
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling.previousElementSibling;
+    if (!root || !root.matches('[data-lav-vf]') || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    var data;
+    try { data = JSON.parse(document.currentScript.previousElementSibling.textContent); } catch (e) { return; }
+    var current = {{ current_handle | json }};
+    var brandSel = root.querySelector('[data-lav-vf-brand]');
+    var modelSel = root.querySelector('[data-lav-vf-model]');
+    var go = root.querySelector('[data-lav-vf-go]');
+
+    function modelName(title, brand) {
+      var t = title.replace(/^\s*volant\s+(personnalis[ée]e?s?\s+)?/i, '');
+      var re = new RegExp('^' + brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ée]/g, '[ée]') + '\\s+', 'i');
+      t = t.replace(re, '').replace(/^\s*(pour|style)\s+/i, function (m) { return m; });
+      return t.trim() || title;
+    }
+
+    data.forEach(function (b, i) {
+      if (!b.m || !b.m.length) return;
+      var o = document.createElement('option');
+      o.value = i;
+      o.textContent = b.t;
+      if (b.h === current) o.selected = true;
+      brandSel.appendChild(o);
+    });
+
+    function fillModels() {
+      modelSel.innerHTML = '<option value="">Modèle</option>';
+      var b = data[brandSel.value];
+      if (!b) { modelSel.disabled = true; go.disabled = true; return; }
+      b.m
+        .map(function (m) { return { t: modelName(m.t, b.t), u: m.u }; })
+        .sort(function (x, y) { return x.t.localeCompare(y.t, 'fr', { numeric: true }); })
+        .forEach(function (m) {
+          var o = document.createElement('option');
+          o.value = m.u;
+          o.textContent = m.t;
+          modelSel.appendChild(o);
+        });
+      modelSel.disabled = false;
+      go.disabled = false;
+      go.textContent = 'Voir les volants ' + b.t;
+    }
+
+    brandSel.addEventListener('change', function () {
+      fillModels();
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'vehicule_marque', { marque: (data[brandSel.value] || {}).t }); } catch (e) {}
+    });
+    modelSel.addEventListener('change', function () {
+      go.textContent = modelSel.value ? 'Voir mon volant' : 'Voir les volants ' + (data[brandSel.value] || {}).t;
+    });
+    go.addEventListener('click', function () {
+      var b = data[brandSel.value];
+      if (!b) return;
+      var url = modelSel.value || b.u;
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'vehicule_choisi', { marque: b.t, modele: modelSel.value ? modelSel.options[modelSel.selectedIndex].text : '(toute la marque)' }); } catch (e) {}
+      try { if (typeof window.clarity === 'function') window.clarity('event', 'vehicule_choisi'); } catch (e) {}
+      window.location.href = url;
+    });
+
+    if (brandSel.value) fillModels();
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Sélecteur de véhicule",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Trouvez le volant de votre voiture" },
+    { "type": "text", "id": "subtitle", "label": "Sous-titre", "default": "Choisissez votre marque puis votre modèle." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Schéma de couleurs", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Sélecteur de véhicule" }]
+}
+{% endschema %}
