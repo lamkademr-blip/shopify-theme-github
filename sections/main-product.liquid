@@ -123,6 +123,7 @@
                   qui remplace le lien Calendly « fiche_haut » (la voie « appel » ouvre le même Calendly). {%- endcomment -%}
                 {%- unless product.type == 'Accessoire intérieur' -%}
                   {% render 'parcours-3-voies', product: product, product_form_id: product_form_id %}
+                  {% render 'config-blocks', product: product %}
                 {%- endunless -%}
                 {%- comment -%} Offre en cours, juste sous le prix : c'est là que le
                   visiteur évalue le montant, donc là que la remise pèse le plus. {%- endcomment -%}

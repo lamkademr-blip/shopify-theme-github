@@ -1,0 +1,128 @@
+/* Configurateur YMQ en 4 étapes (assets/config-blocks.js). */
+
+.lav-cfg-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 2.4rem 0 1.2rem;
+  padding: 1.1rem 1.4rem;
+  border-left: 3px solid #c9a96e; /* champagne */
+  border-radius: 0 1rem 1rem 0;
+  background: rgba(201, 169, 110, 0.08);
+}
+
+.lav-cfg-step:first-child {
+  margin-top: 0.8rem;
+}
+
+.lav-cfg-step__num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: #c9a96e;
+  color: #0e0e10;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.lav-cfg-step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.lav-cfg-step__title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lav-cfg-step__hint {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+.lav-cfg-step--technique {
+  border-left-color: rgb(37, 211, 102); /* vert WhatsApp : rassure */
+  background: rgba(37, 211, 102, 0.07);
+}
+
+.lav-cfg-step--technique .lav-cfg-step__num {
+  background: rgb(37, 211, 102);
+}
+
+/* Total collant : ordinateur uniquement (mobile = barre sticky-atc) */
+.lav-cfg-total {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .lav-cfg-total {
+    position: fixed;
+    left: 50%;
+    bottom: 1.6rem;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.1rem 1.4rem 1.1rem 2rem;
+    border: 1px solid rgba(201, 169, 110, 0.5);
+    border-radius: 1.2rem;
+    background: #17171a;
+    color: #f5f5f5;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, 150%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .lav-cfg-total.is-visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .lav-cfg-total__txt {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .lav-cfg-total__label {
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #c9a96e;
+  }
+
+  .lav-cfg-total__amount {
+    font-size: 2rem;
+  }
+
+  .lav-cfg-total__addons {
+    font-size: 1.2rem;
+    opacity: 0.7;
+  }
+
+  .lav-cfg-total__btn {
+    padding: 1.1rem 1.8rem;
+    border: 0;
+    border-radius: 0.8rem;
+    background: rgb(37, 211, 102);
+    color: #fff;
+    font: inherit;
+    font-size: 1.4rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lav-cfg-total__btn:hover {
+    filter: brightness(1.08);
+  }
+}
