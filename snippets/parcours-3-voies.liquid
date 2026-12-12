@@ -1,0 +1,88 @@
+{%- comment -%}
+  Sélecteur « 3 voies » sous le prix des fiches volant :
+    1. J'ai déjà un design → défile jusqu'au bloc [data-lav-dz] (design-upload-wa)
+    2. Je configure        → défile jusqu'au configurateur YMQ (.config-cta-heading / #ymq-box)
+                             masqué si la fiche n'a pas d'options
+    3. On m'appelle        → pop-up Calendly (même mécanique que calendly-booking,
+                             source « fiche_3voies »)
+  Remplace l'ancien lien « Besoin d'aide pour choisir ? » (source fiche_haut).
+  Suivi : gtag 'parcours_voie' + Clarity 'voie_design' / 'voie_configurer' / 'voie_appel'.
+
+  Paramètres : product, product_form_id
+{%- endcomment -%}
+{{ 'parcours-3-voies.css' | asset_url | stylesheet_tag }}
+{{ 'calendly-booking.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'calendly-booking.js' | asset_url }}" defer="defer"></script>
+
+<div class="lav-3v" data-lav-3v>
+  <p class="lav-3v__title">Comment souhaitez-vous commander ?</p>
+  <div class="lav-3v__grid">
+    <button type="button" class="lav-3v__opt" data-voie="design">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span class="lav-3v__label">J'ai déjà un design</span>
+      <span class="lav-3v__hint">Envoyez votre image</span>
+    </button>
+    <button type="button" class="lav-3v__opt" data-voie="configurer" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <span class="lav-3v__label">Je configure</span>
+      <span class="lav-3v__hint">Choisir mes options</span>
+    </button>
+    <button
+      type="button"
+      class="lav-3v__opt"
+      data-voie="appel"
+      data-calendly-open
+      data-url="https://calendly.com/les_as_du_volant/appel-conseiller-volant-15-min"
+      data-source="fiche_3voies"
+      data-vehicle="{{ product.title | escape }}"
+      data-handle="{{ product.handle }}"
+      data-form-id="{{ product_form_id }}"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="lav-3v__label">On m'appelle</span>
+      <span class="lav-3v__hint">Conseiller, 15 min</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.currentScript && document.currentScript.previousElementSibling;
+    if (!root || !root.matches('[data-lav-3v]') || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    var btnConf = root.querySelector('[data-voie="configurer"]');
+
+    function configTarget() {
+      var box = document.getElementById('ymq-box');
+      return box && (box.parentElement.querySelector('.config-cta-heading') || box);
+    }
+
+    // Les options YMQ arrivent en différé : on n'affiche « Je configure » que si elles existent.
+    var tries = 0;
+    (function waitYmq() {
+      if (configTarget()) btnConf.hidden = false;
+      else if (++tries < 30) setTimeout(waitYmq, 500);
+    })();
+
+    function goTo(el) {
+      if (!el) return;
+      var header = document.querySelector('.section-header, sticky-header');
+      var offset = (header ? header.getBoundingClientRect().height : 0) + 16;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+      el.classList.remove('lav-3v-flash');
+      void el.offsetWidth;
+      el.classList.add('lav-3v-flash');
+    }
+
+    root.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-voie]');
+      if (!btn) return;
+      var voie = btn.dataset.voie;
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'parcours_voie', { voie: voie }); } catch (err) {}
+      try { if (typeof window.clarity === 'function') window.clarity('event', 'voie_' + voie); } catch (err) {}
+      if (voie === 'design') goTo(document.querySelector('[data-lav-dz]'));
+      else if (voie === 'configurer') goTo(configTarget());
+      // « appel » : géré par calendly-booking.js (data-calendly-open)
+    });
+  })();
+</script>

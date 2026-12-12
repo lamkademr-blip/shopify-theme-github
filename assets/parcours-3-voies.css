@@ -1,0 +1,86 @@
+/* Sélecteur « 3 voies » sous le prix (snippets/parcours-3-voies.liquid). */
+
+.lav-3v {
+  margin: 1.4rem 0 1.6rem;
+}
+
+.lav-3v__title {
+  margin: 0 0 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.lav-3v__grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr); /* 3 colonnes, ou 2 si « Je configure » est masqué */
+  gap: 0.8rem;
+}
+
+.lav-3v__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1.2rem 0.6rem;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  border-radius: 1rem;
+  background: rgba(var(--color-foreground), 0.03);
+  color: rgb(var(--color-foreground));
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.1s;
+}
+
+.lav-3v__opt[hidden] {
+  display: none;
+}
+
+.lav-3v__opt:hover,
+.lav-3v__opt:focus-visible {
+  border-color: #c9a96e; /* champagne */
+  background: rgba(201, 169, 110, 0.08);
+}
+
+.lav-3v__opt:active {
+  transform: scale(0.98);
+}
+
+.lav-3v__opt svg {
+  width: 2.4rem;
+  height: 2.4rem;
+  color: #c9a96e;
+}
+
+.lav-3v__label {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lav-3v__hint {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  opacity: 0.7;
+}
+
+/* Repère visuel sur la zone atteinte */
+.lav-3v-flash {
+  animation: lav3vFlash 1.6s ease-out;
+}
+
+@keyframes lav3vFlash {
+  0%, 30% { box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.85); border-radius: 1.2rem; }
+  100% { box-shadow: 0 0 0 3px rgba(201, 169, 110, 0); border-radius: 1.2rem; }
+}
+
+@media screen and (max-width: 749px) {
+  .lav-3v__opt {
+    padding: 1rem 0.4rem;
+  }
+  .lav-3v__hint {
+    display: none;
+  }
+}
