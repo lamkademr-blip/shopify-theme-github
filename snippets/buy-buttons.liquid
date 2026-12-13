@@ -76,7 +76,11 @@
             Masqué sur les accessoires (type « Accessoire intérieur ») : achat direct.
           {%- endcomment -%}
           {%- unless product.type == 'Accessoire intérieur' -%}
+            {%- comment -%} Année du véhicule : ajoutée au message WhatsApp (évite le 1er aller-retour). {%- endcomment -%}
+            {% render 'wa-vehicle-year', section_id: section_id %}
             {% render 'wheel-whatsapp-cta', product: product, product_form_id: product_form_id %}
+            {%- comment -%} Preuves sous le bouton : photos clients Judge.me, note, visuel 3D, garantie. {%- endcomment -%}
+            {% render 'wa-proofs', product: product %}
             {%- comment -%} Alternative au WhatsApp : appel de 15 min réservé (Calendly, pop-up pré-rempli). {%- endcomment -%}
             {% render 'calendly-booking', product: product, product_form_id: product_form_id, source: 'fiche_config' %}
           {%- endunless -%}

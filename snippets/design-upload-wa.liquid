@@ -114,6 +114,17 @@
 
     btn.addEventListener('click', function () {
       hint.hidden = false;
+      // Année du véhicule saisie plus bas (ou mémorisée) : ajoutée au message.
+      try {
+        var yEl = document.querySelector('[data-lav-year]');
+        var year = (yEl && yEl.value) || localStorage.getItem('lav-year') || '';
+        if (/^(19|20)\d{2}$/.test(year)) {
+          if (!btn.dataset.baseHref) btn.dataset.baseHref = btn.href;
+          var u = new URL(btn.dataset.baseHref);
+          u.searchParams.set('text', (u.searchParams.get('text') || '') + '\nAnnée du véhicule : ' + year);
+          btn.href = u.toString();
+        }
+      } catch (e) {}
       try {
         if (typeof window.gtag === 'function') window.gtag('event', 'design_whatsapp_click', { has_image: !!(input.files && input.files[0]) });
       } catch (e) {}

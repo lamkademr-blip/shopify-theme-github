@@ -6,3 +6,4 @@
 {{ 'config-blocks.css' | asset_url | stylesheet_tag }}
 <span hidden data-lav-cfg-blocks data-base-cents="{{ product.selected_or_first_available_variant.price | default: 0 }}"></span>
 <script src="{{ 'config-blocks.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'config-resume.js' | asset_url }}" defer="defer"></script>

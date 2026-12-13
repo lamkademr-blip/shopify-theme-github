@@ -1,0 +1,49 @@
+{%- comment -%}
+  Champ « Année du véhicule » juste avant le bouton WhatsApp.
+  Rendu DANS le formulaire produit : son nom properties[...] fait que
+  assets/wheel-whatsapp-cta.js l'ajoute tout seul au message (et le panier
+  le garde aussi sur la ligne de commande). Facultatif : ne bloque rien.
+  L'année est mémorisée sur l'appareil (localStorage « lav-year ») et
+  pré-remplie sur les autres fiches.
+  Paramètres : section_id
+{%- endcomment -%}
+{{ 'wa-boost.css' | asset_url | stylesheet_tag }}
+<div class="lav-year">
+  <label class="lav-year__label" for="LavYear-{{ section_id }}">
+    Année de votre véhicule <span>(facultatif)</span>
+  </label>
+  <input
+    id="LavYear-{{ section_id }}"
+    class="lav-year__input"
+    type="text"
+    inputmode="numeric"
+    maxlength="4"
+    placeholder="ex. 2019"
+    autocomplete="off"
+    name="properties[Année du véhicule]"
+    data-lav-year
+  >
+  <p class="lav-year__hint">On vérifie avec vous la compatibilité avec votre volant d'origine.</p>
+</div>
+<script>
+  (function () {
+    var input = document.currentScript.previousElementSibling.querySelector('[data-lav-year]');
+    if (!input) return;
+    try { var saved = localStorage.getItem('lav-year'); if (saved && !input.value) input.value = saved; } catch (e) {}
+    input.addEventListener('input', function () {
+      var v = input.value.replace(/\D/g, '').slice(0, 4);
+      if (v !== input.value) input.value = v;
+      try {
+        if (/^(19|20)\d{2}$/.test(v)) localStorage.setItem('lav-year', v);
+        else if (!v) localStorage.removeItem('lav-year');
+      } catch (e) {}
+    });
+    // Une valeur incomplète (« 20 ») n'est pas envoyée.
+    input.form && input.form.addEventListener('submit', function () {
+      if (!/^(19|20)\d{2}$/.test(input.value)) input.value = '';
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-whatsapp-cta]') && input.value && !/^(19|20)\d{2}$/.test(input.value)) input.value = '';
+    }, true);
+  })();
+</script>
