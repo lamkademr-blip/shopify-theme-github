@@ -263,23 +263,33 @@
 }
 .lav-alt .lav-cal__icon { display: none; }
 
-/* Fiches volant : le panier devient un simple lien (WhatsApp = 90 % des ventes) */
-.product-form__submit.lav-atc-link {
+/* Fiches volant : le panier devient un simple lien (WhatsApp = 90 % des ventes).
+   Sélecteurs renforcés + !important : base.css (« Bouton d'achat — graphite + filet
+   champagne ») force bordure, fond et padding en !important. */
+.product-form__submit.button.lav-atc-link,
+.product-form__submit.button.button--primary.lav-atc-link,
+.product-form__submit.button.button--secondary.lav-atc-link {
   display: block;
-  width: auto;
+  width: auto !important;
   min-width: 0;
-  min-height: 0;
+  min-height: 0 !important;
   margin: 0 auto 0.4rem;
-  padding: 0.6rem 0;
-  border: 0;
+  padding: 0.6rem 0 !important;
+  border: 0 !important;
   background: none !important;
-  box-shadow: none;
-  color: rgba(var(--color-foreground), 0.7);
+  box-shadow: none !important;
+  color: rgba(var(--color-foreground), 0.7) !important;
   font-size: 1.3rem;
-  letter-spacing: 0;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
   text-decoration: underline;
   text-underline-offset: 0.3rem;
 }
-.product-form__submit.lav-atc-link::before,
-.product-form__submit.lav-atc-link::after { display: none; }
-.product-form__submit.lav-atc-link:hover { color: rgb(var(--color-foreground)); }
+.product-form__submit.button.lav-atc-link::before,
+.product-form__submit.button.lav-atc-link::after { display: none; }
+.product-form__submit.button.lav-atc-link:hover,
+.product-form__submit.button.lav-atc-link:focus {
+  background: none !important;
+  border: 0 !important;
+  color: #c9a96e !important;
+}
