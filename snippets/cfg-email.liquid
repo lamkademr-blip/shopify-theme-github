@@ -6,7 +6,7 @@
   et un lien WhatsApp pré-rempli. Le flow Klaviyo du même nom envoie le
   récap tout de suite puis relance à J+1 et J+3 (arrêt si commande).
   Le champ email n'a pas d'attribut name : il ne part jamais au panier.
-  Paramètres : product
+  Paramètres : product, compact (facultatif : bouton court, dans la ligne .lav-alt)
 
   ── INTERRUPTEUR ──────────────────────────────────────────────────────
   Rester à false tant que le flow Klaviyo W5EBYF n'est pas LIVE : sinon le
@@ -16,7 +16,7 @@
 {%- if cfg_email_live -%}
 <div class="lav-cfgmail" data-lav-cfgmail data-product="{{ product.title | escape }}" data-image="{{ product.featured_image | image_url: width: 800 | escape }}">
   <button type="button" class="lav-cfgmail__toggle" data-lav-cfgmail-toggle aria-expanded="false">
-    Pas le temps de finir ? <span>Recevez votre configuration par email</span>
+    {%- if compact -%}<span>Recevoir par email</span>{%- else -%}Pas le temps de finir ? <span>Recevez votre configuration par email</span>{%- endif -%}
   </button>
   <div class="lav-cfgmail__panel" data-lav-cfgmail-panel hidden>
     <div class="lav-cfgmail__row">

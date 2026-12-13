@@ -14,15 +14,13 @@
 {%- assign wf_now_ts = 'now' | date: '%s' | plus: 0 -%}
 {%- assign wf_title = product.title | downcase -%}
 {%- if wf_now_ts < wf_end_ts and wf_title contains 'volant' and product.type != 'Accessoire' and product.type != 'Accessoire intérieur' and product.type != 'Calandre' -%}
+  {%- comment -%} 13/12/2026 : réduit à une ligne (fiche allégée). {%- endcomment -%}
   <style>
-    .wfpdp{margin:14px 0 6px;padding:14px 16px;border:1px solid rgba(201,169,106,.55);border-radius:6px;background:linear-gradient(135deg,rgba(201,169,106,.10),rgba(201,169,106,.02))}
-    .wfpdp__tag{display:inline-block;margin-bottom:6px;color:#c9a96a;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-    .wfpdp__title{margin:0 0 4px;font-size:16px;font-weight:700;line-height:1.3}
-    .wfpdp__text{margin:0;font-size:14px;line-height:1.45;opacity:.85}
+    .wfpdp{margin:10px 0 4px;padding:8px 12px;border:1px solid rgba(201,169,106,.55);border-radius:6px;background:rgba(201,169,106,.06);font-size:13.5px;line-height:1.4}
+    .wfpdp__tag{color:#c9a96a;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;margin-right:4px}
+    .wfpdp__more{opacity:.75}
   </style>
-  <div class="wfpdp" role="note" aria-label="Offre White Friday">
-    <span class="wfpdp__tag">White Friday · jusqu'au 31 décembre</span>
-    <p class="wfpdp__title">1 option offerte sur ce volant</p>
-    <p class="wfpdp__text">Une option normalement payante vous est offerte, jusqu'à 249 € de valeur, sans rien changer au prix du volant. Le montant dépend de votre configuration.</p>
-  </div>
+  <p class="wfpdp" role="note" aria-label="Offre White Friday">
+    <span class="wfpdp__tag">White Friday</span> 1 option offerte jusqu'à 249 € <span class="wfpdp__more">· jusqu'au 31/12</span>
+  </p>
 {%- endif -%}

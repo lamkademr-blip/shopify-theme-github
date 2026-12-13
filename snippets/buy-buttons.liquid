@@ -81,16 +81,22 @@
             {% render 'wheel-whatsapp-cta', product: product, product_form_id: product_form_id %}
             {%- comment -%} Preuves sous le bouton : photos clients Judge.me, note, visuel 3D, garantie. {%- endcomment -%}
             {% render 'wa-proofs', product: product %}
-            {%- comment -%} Configuration par email → Klaviyo « Configuration sauvegardée » (récap + relances). {%- endcomment -%}
-            {% render 'cfg-email', product: product %}
-            {%- comment -%} Alternative au WhatsApp : appel de 15 min réservé (Calendly, pop-up pré-rempli). {%- endcomment -%}
-            {% render 'calendly-booking', product: product, product_form_id: product_form_id, source: 'fiche_config' %}
+            {%- comment -%}
+              13/12/2026 fiche allégée : email (Klaviyo « Configuration sauvegardée ») et appel
+              Calendly regroupés sur UNE ligne secondaire sous les preuves.
+            {%- endcomment -%}
+            <div class="lav-alt">
+              <span class="lav-alt__lead">Pas le temps ?</span>
+              {% render 'cfg-email', product: product, compact: true %}
+              <span class="lav-alt__sep" aria-hidden="true">·</span>
+              {% render 'calendly-booking', product: product, product_form_id: product_form_id, source: 'fiche_config', style: 'link', label: 'Réserver un appel' %}
+            </div>
           {%- endunless -%}
           <button
             id="ProductSubmitButton-{{ section_id }}"
             type="submit"
             name="add"
-            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}{% unless product.type == 'Accessoire intérieur' %} lav-atc-link{% endunless %}"
             {% if product.selected_or_first_available_variant.available == false
               or quantity_rule_soldout
               or product.selected_or_first_available_variant == null
@@ -103,6 +109,8 @@
                 {{ 'products.product.unavailable' | t }}
               {%- elsif product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
                 {{ 'products.product.sold_out' | t }}
+              {%- elsif product.type != 'Accessoire intérieur' -%}
+                Ou ajouter au panier pour payer en ligne
               {%- else -%}
                 {{ 'products.product.add_to_cart' | t }}
               {%- endif -%}

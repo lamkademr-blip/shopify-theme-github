@@ -239,3 +239,47 @@
   opacity: 1;
   color: rgb(37, 211, 102);
 }
+
+/* Ligne secondaire « Pas le temps ? Recevoir par email · Réserver un appel »
+   (snippets/buy-buttons.liquid, 13/12/2026) */
+.lav-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0.2rem 0 1.4rem;
+  font-size: 1.35rem;
+}
+.lav-alt__lead { opacity: 0.8; }
+.lav-alt__sep { opacity: 0.5; }
+.lav-alt .lav-cfgmail { display: contents; }
+.lav-alt .lav-cfgmail__panel { order: 9; flex-basis: 100%; }
+.lav-alt .lav-cfgmail__msg { order: 10; flex-basis: 100%; }
+.lav-alt .lav-cal--link { margin: 0; }
+.lav-alt .lav-cal--link .lav-cal__btn {
+  padding: 0;
+  font-size: 1.35rem;
+  color: #c9a96e;
+}
+.lav-alt .lav-cal__icon { display: none; }
+
+/* Fiches volant : le panier devient un simple lien (WhatsApp = 90 % des ventes) */
+.product-form__submit.lav-atc-link {
+  display: block;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto 0.4rem;
+  padding: 0.6rem 0;
+  border: 0;
+  background: none !important;
+  box-shadow: none;
+  color: rgba(var(--color-foreground), 0.7);
+  font-size: 1.3rem;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+.product-form__submit.lav-atc-link::before,
+.product-form__submit.lav-atc-link::after { display: none; }
+.product-form__submit.lav-atc-link:hover { color: rgb(var(--color-foreground)); }
