@@ -96,7 +96,7 @@
             id="ProductSubmitButton-{{ section_id }}"
             type="submit"
             name="add"
-            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}{% unless product.type == 'Accessoire intérieur' %} lav-atc-link{% endunless %}"
+            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}{% unless product.type == 'Accessoire intérieur' %} lav-atc-alt{% endunless %}"
             {% if product.selected_or_first_available_variant.available == false
               or quantity_rule_soldout
               or product.selected_or_first_available_variant == null
@@ -110,7 +110,7 @@
               {%- elsif product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
                 {{ 'products.product.sold_out' | t }}
               {%- elsif product.type != 'Accessoire intérieur' -%}
-                Ou ajouter au panier pour payer en ligne
+                Ajouter au panier et payer en ligne
               {%- else -%}
                 {{ 'products.product.add_to_cart' | t }}
               {%- endif -%}

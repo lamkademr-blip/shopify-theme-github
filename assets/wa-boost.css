@@ -263,33 +263,34 @@
 }
 .lav-alt .lav-cal__icon { display: none; }
 
-/* Fiches volant : le panier devient un simple lien (WhatsApp = 90 % des ventes).
-   Sélecteurs renforcés + !important : base.css (« Bouton d'achat — graphite + filet
-   champagne ») force bordure, fond et padding en !important. */
-.product-form__submit.button.lav-atc-link,
-.product-form__submit.button.button--primary.lav-atc-link,
-.product-form__submit.button.button--secondary.lav-atc-link {
-  display: block;
-  width: auto !important;
-  min-width: 0;
-  min-height: 0 !important;
-  margin: 0 auto 0.4rem;
-  padding: 0.6rem 0 !important;
-  border: 0 !important;
-  background: none !important;
+/* Fiches volant : panier = vrai bouton SECONDAIRE sous WhatsApp (13/12/2026).
+   Les ventes payées seules au panier ont les plus gros paniers (moy. 1 179 €) :
+   on garde WhatsApp en principal mais le paiement en ligne doit rester visible.
+   Sélecteurs renforcés + !important : base.css force bordure, fond et padding. */
+.product-form__submit.button.lav-atc-alt,
+.product-form__submit.button.button--primary.lav-atc-alt,
+.product-form__submit.button.button--secondary.lav-atc-alt {
+  display: flex;
+  width: 100% !important;
+  min-height: 4.8rem !important;
+  margin: 0.4rem 0 0.6rem;
+  padding: 1.1rem 1.6rem !important;
+  border: 1px solid #c9a96e !important;
+  border-radius: var(--buttons-radius, 0.6rem);
+  background: transparent !important;
   box-shadow: none !important;
-  color: rgba(var(--color-foreground), 0.7) !important;
-  font-size: 1.3rem;
-  font-weight: 500 !important;
-  letter-spacing: 0 !important;
-  text-decoration: underline;
-  text-underline-offset: 0.3rem;
+  color: rgb(var(--color-foreground)) !important;
+  font-size: 1.5rem;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-decoration: none;
 }
-.product-form__submit.button.lav-atc-link::before,
-.product-form__submit.button.lav-atc-link::after { display: none; }
-.product-form__submit.button.lav-atc-link:hover,
-.product-form__submit.button.lav-atc-link:focus {
-  background: none !important;
-  border: 0 !important;
-  color: #c9a96e !important;
+.product-form__submit.button.lav-atc-alt::before,
+.product-form__submit.button.lav-atc-alt::after { display: none; }
+.product-form__submit.button.lav-atc-alt:hover,
+.product-form__submit.button.lav-atc-alt:focus-visible {
+  background: rgba(201, 169, 110, 0.12) !important;
+  border-color: #c9a96e !important;
+  color: rgb(var(--color-foreground)) !important;
 }
+.product-form__submit.button.lav-atc-alt[disabled] { opacity: 0.5; }
