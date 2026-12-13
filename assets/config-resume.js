@@ -25,6 +25,18 @@
 
   function store(fn) { try { return fn(); } catch (e) { return null; } }
 
+  /** Choix → texte compact pour l'URL (?lavcfg=), base64url d'un JSON [[nom, valeur, type]]. */
+  function encode(items) {
+    var json = JSON.stringify(items.map(function (it) { return [it.n, it.v, it.k.charAt(0)]; }));
+    return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(str) {
+    var KINDS = { r: 'radio', c: 'checkbox', s: 'select', t: 'text' };
+    var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    var json = decodeURIComponent(escape(atob(b64)));
+    return JSON.parse(json).map(function (a) { return { n: a[0], v: a[1], k: KINDS[a[2]] || 'text' }; });
+  }
+
   function isVisible(el) {
     var box = el.closest('.ymq-options-box');
     return !!(box && box.offsetParent !== null);
@@ -116,12 +128,34 @@
   }
 
   function start(root) {
+    var fromLink = null;
+    try {
+      var param = new URLSearchParams(location.search).get('lavcfg');
+      if (param) fromLink = decode(param);
+    } catch (e) { fromLink = null; }
+    if (fromLink && fromLink.length) {
+      var note = document.createElement('div');
+      note.className = 'lav-resume';
+      note.innerHTML = '<span class="lav-resume__text">On recharge votre configuration enregistrée…</span>';
+      var anchorEl = root.parentNode.querySelector('.config-cta-heading') || root;
+      anchorEl.parentNode.insertBefore(note, anchorEl);
+      restore(root, fromLink, function () {
+        note.innerHTML = '<span class="lav-resume__text"><strong>Votre configuration est rechargée.</strong> Vérifiez-la puis envoyez-la sur WhatsApp pour recevoir votre visuel 3D.</span>';
+        setTimeout(function () { note.remove(); }, 9000);
+        try { if (typeof window.gtag === 'function') window.gtag('event', 'config_reprise_lien', { choix: fromLink.length }); } catch (e) {}
+        try { if (typeof window.clarity === 'function') window.clarity('event', 'config_reprise_lien'); } catch (e) {}
+      });
+      try {
+        var u = new URL(location.href); u.searchParams.delete('lavcfg');
+        history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
     var saved = store(function () { return JSON.parse(localStorage.getItem(KEY) || 'null'); });
     if (saved && (!saved.t || Date.now() - saved.t > MAX_AGE || !saved.i || !saved.i.length)) {
       store(function () { localStorage.removeItem(KEY); });
       saved = null;
     }
-    if (saved && !sameAsCurrent(root, saved.i)) banner(root, saved);
+    if (saved && !fromLink && !sameAsCurrent(root, saved.i)) banner(root, saved);
 
     // Sauvegarde seulement après une action du client (pas l'état par défaut).
     var timer;
@@ -133,6 +167,15 @@
         if (items.length) store(function () { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), i: items })); });
       }, 400);
     }
+    window.LavCfg = {
+      items: function () { return snapshot(root); },
+      link: function () {
+        var items = snapshot(root);
+        var u = new URL(location.origin + location.pathname);
+        if (items.length) u.searchParams.set('lavcfg', encode(items));
+        return u.toString();
+      }
+    };
     root.addEventListener('change', save);
     root.addEventListener('input', save);
     root.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest('label, input')) save(e); });

@@ -1,0 +1,127 @@
+{%- comment -%}
+  « Pas le temps de finir ? Recevez votre configuration par email. »
+  Envoie à Klaviyo (API client publique, clé WJiSDr) l'événement
+  « Configuration sauvegardée » avec le récapitulatif, le total, l'année,
+  le lien qui recharge la configuration (?lavcfg=, assets/config-resume.js)
+  et un lien WhatsApp pré-rempli. Le flow Klaviyo du même nom envoie le
+  récap tout de suite puis relance à J+1 et J+3 (arrêt si commande).
+  Le champ email n'a pas d'attribut name : il ne part jamais au panier.
+  Paramètres : product
+{%- endcomment -%}
+<div class="lav-cfgmail" data-lav-cfgmail data-product="{{ product.title | escape }}" data-image="{{ product.featured_image | image_url: width: 800 | escape }}">
+  <button type="button" class="lav-cfgmail__toggle" data-lav-cfgmail-toggle aria-expanded="false">
+    Pas le temps de finir ? <span>Recevez votre configuration par email</span>
+  </button>
+  <div class="lav-cfgmail__panel" data-lav-cfgmail-panel hidden>
+    <div class="lav-cfgmail__row">
+      <label class="visually-hidden" for="LavCfgMail-{{ product.id }}">Votre email</label>
+      <input id="LavCfgMail-{{ product.id }}" type="email" inputmode="email" autocomplete="email" placeholder="votre@email.fr" data-lav-cfgmail-input>
+      <button type="button" class="lav-cfgmail__send" data-lav-cfgmail-send>Envoyer</button>
+    </div>
+    <p class="lav-cfgmail__legal">
+      Vous recevez votre récapitulatif et le lien pour la retrouver, puis 2 rappels au plus. Désinscription en 1 clic.
+    </p>
+    <p class="lav-cfgmail__msg" data-lav-cfgmail-msg role="status"></p>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    if (!root || !root.matches('[data-lav-cfgmail]') || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    var toggle = root.querySelector('[data-lav-cfgmail-toggle]');
+    var panel = root.querySelector('[data-lav-cfgmail-panel]');
+    var input = root.querySelector('[data-lav-cfgmail-input]');
+    var send = root.querySelector('[data-lav-cfgmail-send]');
+    var msg = root.querySelector('[data-lav-cfgmail-msg]');
+    var WA = '33644650200';
+
+    toggle.addEventListener('click', function () {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) input.focus();
+    });
+
+    function cents(text) {
+      var raw = (text || '').replace(/[^\d.,]/g, '');
+      if (!raw) return 0;
+      if (raw.indexOf('.') > -1 && raw.indexOf(',') > -1) {
+        raw = raw.lastIndexOf('.') > raw.lastIndexOf(',') ? raw.replace(/,/g, '') : raw.replace(/\./g, '').replace(',', '.');
+      } else if (raw.indexOf(',') > -1) {
+        raw = /,\d{3}(\D|$)/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.');
+      }
+      var v = parseFloat(raw);
+      return isNaN(v) ? 0 : Math.round(v * 100);
+    }
+    function eur(c) {
+      return (c / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+    }
+    function cleanLabel(name) {
+      return name.replace(/^ymq\[/, '').replace(/\]$/, '').replace(/-\d+-\d+$/, '').replace(/^\s*[\d.\s]+\s*/, '').trim();
+    }
+
+    send.addEventListener('click', function () {
+      var email = (input.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        msg.textContent = 'Vérifiez votre adresse email.';
+        input.focus();
+        return;
+      }
+      var api = window.LavCfg;
+      var items = api ? api.items() : [];
+      var link = api ? api.link() : location.origin + location.pathname;
+      var choix = items.map(function (it) { return cleanLabel(it.n) + ' : ' + it.v.replace(/\s*\|\s*[\d\s.,]+\s*€\s*$/, ''); });
+      var baseEl = document.querySelector('[data-lav-cfg-blocks]');
+      var base = baseEl ? parseInt(baseEl.dataset.baseCents, 10) || 0 : 0;
+      var addEl = document.getElementById('ymq-addons-price');
+      var total = base + cents(addEl && addEl.textContent);
+      var yearEl = document.querySelector('[data-lav-year]');
+      var year = yearEl && /^(19|20)\d{2}$/.test(yearEl.value) ? yearEl.value : '';
+      var product = root.dataset.product;
+      var waText = 'Bonjour Les As du Volant,\n\nJe reviens vers vous pour ma configuration :\n\nProduit : ' + product +
+        (year ? '\nAnnée du véhicule : ' + year : '') +
+        (choix.length ? '\n' + choix.map(function (c) { return '• ' + c; }).join('\n') : '') +
+        (total ? '\nTotal : ' + eur(total) : '') +
+        '\n\nLien : ' + link + '\n\nRéf. : email configuration';
+      var image = root.dataset.image ? (root.dataset.image.indexOf('//') === 0 ? 'https:' + root.dataset.image : root.dataset.image) : '';
+
+      var payload = {
+        data: {
+          type: 'event',
+          attributes: {
+            properties: {
+              produit: product,
+              url_produit: location.origin + location.pathname,
+              lien_reprise: link,
+              lien_whatsapp: 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waText),
+              image: image,
+              total: total ? eur(total) : '',
+              annee: year,
+              choix: choix,
+              nb_choix: choix.length
+            },
+            value: total / 100,
+            metric: { data: { type: 'metric', attributes: { name: 'Configuration sauvegardée' } } },
+            profile: { data: { type: 'profile', attributes: { email: email } } }
+          }
+        }
+      };
+      send.disabled = true;
+      msg.textContent = 'Envoi…';
+      fetch('https://a.klaviyo.com/client/events/?company_id=WJiSDr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', revision: '2024-10-15' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        msg.textContent = 'C’est envoyé ! Vérifiez votre boîte mail (et les spams) d’ici quelques minutes.';
+        root.classList.add('is-sent');
+        try { if (typeof window.gtag === 'function') window.gtag('event', 'config_email_envoyee', { choix: choix.length, value: total / 100, currency: 'EUR' }); } catch (e) {}
+        try { if (typeof window.clarity === 'function') window.clarity('event', 'config_email_envoyee'); } catch (e) {}
+      }).catch(function () {
+        send.disabled = false;
+        msg.textContent = 'Envoi impossible pour le moment. Envoyez plutôt votre configuration sur WhatsApp (bouton vert).';
+      });
+    });
+  })();
+</script>

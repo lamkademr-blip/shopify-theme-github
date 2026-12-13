@@ -157,3 +157,85 @@
   text-decoration: underline;
   font-weight: 400;
 }
+
+/* « Recevez votre configuration par email » (snippets/cfg-email.liquid) */
+.lav-cfgmail {
+  margin: 0 0 1.4rem;
+}
+
+.lav-cfgmail__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.35rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lav-cfgmail__toggle span {
+  color: #c9a96e;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+.lav-cfgmail__panel {
+  margin-top: 0.8rem;
+}
+
+.lav-cfgmail__row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.lav-cfgmail__row input {
+  flex: 1;
+  min-width: 0;
+  height: 4.4rem;
+  padding: 0 1.2rem;
+  border: 1px solid rgba(var(--color-foreground), 0.3);
+  border-radius: 0.8rem;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  font-size: 1.6rem;
+}
+
+.lav-cfgmail__send {
+  height: 4.4rem;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: #c9a96e;
+  color: #0e0e10;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lav-cfgmail__send:disabled {
+  opacity: 0.5;
+}
+
+.lav-cfgmail__legal,
+.lav-cfgmail__msg {
+  margin: 0.5rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+.lav-cfgmail__msg:empty {
+  display: none;
+}
+
+.lav-cfgmail.is-sent .lav-cfgmail__row,
+.lav-cfgmail.is-sent .lav-cfgmail__legal {
+  display: none;
+}
+
+.lav-cfgmail.is-sent .lav-cfgmail__msg {
+  opacity: 1;
+  color: rgb(37, 211, 102);
+}
