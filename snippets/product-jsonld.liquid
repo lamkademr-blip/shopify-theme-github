@@ -6,9 +6,13 @@
 {%- if request.page_type == 'product' -%}
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
-  assign product_description = product.description | strip_html | strip_newlines | truncate: 5000 | escape
+  # Pas de filtre escape : | json échappe déjà ; escape produisait « l&#39;habitacle »
+  # en toutes lettres dans la description lue par Google et les IA (14/12/2026).
+  # Un espace avant chaque balise évite les mots collés (« optionsUn ») ; split/join
+  # ramène les espaces multiples à un seul.
+  assign product_description = product.description | replace: '<', ' <' | strip_html | strip_newlines | split: ' ' | join: ' ' | truncate: 5000
   if product_description == blank or product_description.size < 10
-    assign product_description = product.title | escape
+    assign product_description = product.title
   endif
 -%}
 <script type="application/ld+json">

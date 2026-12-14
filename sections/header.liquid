@@ -419,6 +419,21 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
+    {%- comment -%}
+      Description factuelle de la marque (14/12/2026, agent SEO/GEO) : les IA ne
+      citent pas Les As du Volant sur les questions générales (« comment choisir »,
+      « quel budget », « quelles options »). Faits repris du guide publié le 04/12.
+      hasMerchantReturnPolicy : volants fabriqués sur mesure, exclus du droit de
+      rétractation (art. L221-28 du Code de la consommation).
+    {%- endcomment -%}
+    "description": "Fabricant français de volants personnalisés sur mesure pour Audi, BMW, Mercedes, Volkswagen, Tesla, Porsche et d'autres marques, fabriqués sur la base du volant d'origine (airbag et commandes conservés) : carbone, Alcantara, cuir lisse ou perforé, méplat, écran LED, chauffage. Prix dès 490 €, fabrication et livraison en 2 à 5 semaines, garantie 5 ans, livraison offerte en France et en Belgique.",
+    "areaServed": ["FR", "BE"],
+    "knowsAbout": ["volant personnalisé", "volant carbone", "volant Alcantara", "volant cuir perforé", "volant à écran LED", "volant chauffant"],
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": ["FR", "BE"],
+      "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+    },
     {% if settings.logo %}
       "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
     {% endif %}
