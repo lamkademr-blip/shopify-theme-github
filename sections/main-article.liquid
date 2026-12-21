@@ -289,9 +289,12 @@
   {%- endif -%}
 </article>
 
-<script type="application/ld+json">
-  {{ article | structured_data }}
-</script>
+{%- comment -%}
+  Balisage « Article » automatique de Shopify retiré (21/12/2026, agent SEO/GEO) :
+  il doublait le BlogPosting de snippets/article-jsonld.liquid et donnait un
+  auteur différent (le nom du titulaire du compte, en « Person »), donc deux
+  entités contradictoires pour la même page.
+{%- endcomment -%}
 
 {% schema %}
 {
