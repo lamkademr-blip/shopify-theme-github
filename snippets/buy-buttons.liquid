@@ -140,11 +140,6 @@
     </div>
   {%- endif -%}
 
-  {%- comment -%} « Déjà un design en tête ? » : image du client → WhatsApp (pas sur les accessoires). {%- endcomment -%}
-  {%- unless product.type == 'Accessoire intérieur' -%}
-    {% render 'design-upload-wa', product: product %}
-  {%- endunless -%}
-
   {% render 'trust-badges' %}
   {% render 'cross-sell-cockpit' %}
 
