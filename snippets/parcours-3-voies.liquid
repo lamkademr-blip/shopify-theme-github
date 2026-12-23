@@ -1,18 +1,14 @@
 {%- comment -%}
-  Sélecteur « 3 voies » sous le prix des fiches volant :
-    1. J'ai déjà un design → ouvre WhatsApp avec un message pré-rempli (le client y joint son image)
-    2. Je configure        → défile jusqu'au configurateur YMQ (.config-cta-heading / #ymq-box)
+  Sélecteur de parcours (2 voies) sous le prix des fiches volant :
+    1. Je configure        → défile jusqu'au configurateur YMQ (.config-cta-heading / #ymq-box)
                              masqué si la fiche n'a pas d'options
-    3. On m'appelle        → pop-up Calendly (même mécanique que calendly-booking,
+    2. On m'appelle        → pop-up Calendly (même mécanique que calendly-booking,
                              source « fiche_3voies »)
   Remplace l'ancien lien « Besoin d'aide pour choisir ? » (source fiche_haut).
-  Suivi : gtag 'parcours_voie' + Clarity 'voie_design' / 'voie_configurer' / 'voie_appel'.
+  Suivi : gtag 'parcours_voie' + Clarity 'voie_configurer' / 'voie_appel'.
 
   Paramètres : product, product_form_id
 {%- endcomment -%}
-{%- capture voie_design_message -%}Bonjour, j'ai déjà un design en tête pour mon {{ product.title }}. Je vous envoie mon image juste après ce message.
-
-{{ shop.url }}{{ product.url }}{%- endcapture -%}
 {{ 'parcours-3-voies.css' | asset_url | stylesheet_tag }}
 {{ 'calendly-booking.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'calendly-booking.js' | asset_url }}" defer="defer"></script>
@@ -20,17 +16,6 @@
 <div class="lav-3v" data-lav-3v>
   <p class="lav-3v__title">Comment souhaitez-vous commander ?</p>
   <div class="lav-3v__grid">
-    <a
-      class="lav-3v__opt"
-      data-voie="design"
-      href="https://wa.me/33644650200?text={{ voie_design_message | url_encode }}"
-      target="_blank"
-      rel="noopener"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-      <span class="lav-3v__label">J'ai déjà un design</span>
-      <span class="lav-3v__hint">Envoyez votre image</span>
-    </a>
     <button type="button" class="lav-3v__opt" data-voie="configurer" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
       <span class="lav-3v__label">Je configure</span>
@@ -96,7 +81,6 @@
       try { if (typeof window.gtag === 'function') window.gtag('event', 'parcours_voie', { voie: voie }); } catch (err) {}
       try { if (typeof window.clarity === 'function') window.clarity('event', 'voie_' + voie); } catch (err) {}
       if (voie === 'configurer') goTo(configTarget());
-      // « design » : lien WhatsApp natif.
       // « appel » : géré par calendly-booking.js (data-calendly-open)
     });
   })();
